@@ -629,7 +629,7 @@ local function BuildMacrosPage(pg)
         child:SetHeight(math.max(#list * 36, 10))
     end
 
-    local bNew = FlatButton(pg, "New macro", 96, 22, function()
+    local bNew = FlatButton(pg, "New", 62, 22, function()
         if #ns.char.macros >= 60 then ns.Print("Maximum of 60 macros.") return end
         local m = ns:NewMacro("Macro " .. (#ns.char.macros + 1))
         table.insert(ns.char.macros, m)
@@ -637,7 +637,21 @@ local function BuildMacrosPage(pg)
         ns:Apply()
     end)
     bNew:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 0, -8)
-    local bDel = FlatButton(pg, "Delete", 96, 22, function()
+    local bDup = FlatButton(pg, "Duplicate", 62, 22, function()
+        local m = ns.selected
+        if not m then return end
+        if #ns.char.macros >= 60 then ns.Print("Maximum of 60 macros.") return end
+        local c = ns.Copy(m)
+        c.name = (m.name or "Macro") .. " (copy)"
+        c.key = nil   -- a key can only belong to one macro
+        for i, x in ipairs(ns.char.macros) do
+            if x == m then table.insert(ns.char.macros, i + 1, c) break end
+        end
+        ns:Select(c)
+        ns:Apply()
+    end)
+    bDup:SetPoint("LEFT", bNew, "RIGHT", 7, 0)
+    local bDel = FlatButton(pg, "Delete", 62, 22, function()
         local m = ns.selected
         if not m then return end
         Confirm("Delete the macro \"" .. m.name .. "\"?", function()
@@ -646,7 +660,7 @@ local function BuildMacrosPage(pg)
             ns:Apply()
         end)
     end)
-    bDel:SetPoint("LEFT", bNew, "RIGHT", 8, 0)
+    bDel:SetPoint("LEFT", bDup, "RIGHT", 7, 0)
 
     -- right: editor
     local esf = CreateFrame("ScrollFrame", "MouseoverAssistEditScroll", pg, "UIPanelScrollFrameTemplate")
@@ -673,7 +687,20 @@ local function BuildMacrosPage(pg)
     local sHelp = CreateFrame("Frame", nil, c)
     Size(sHelp, 430, 78)
     local h = Header(sHelp, "Help  (friendly mouseover)"); h:SetPoint("TOPLEFT", 0, 0)
-    ed.helpSlot = SpellSlot(sHelp, 220, function(name) if Sel() then Sel().help.spell = name; Touch() end end)
+    -- the macro takes the name of its spell, unless the player gave it a name of their own
+    local function AutoName(m, old, new)
+        if not new then return end
+        local n = m.name or ""
+        if n == "" or n == old or n == "New macro" or n:match("^Macro %d+$") then
+            m.name = new
+            ed.name:SetText(new)
+            ed.name:SetCursorPosition(0)
+        end
+    end
+    ed.helpSlot = SpellSlot(sHelp, 220, function(name)
+        local m = Sel()
+        if m then AutoName(m, m.help.spell, name); m.help.spell = name; Touch() end
+    end)
     ed.helpSlot:SetPoint("TOPLEFT", 4, -24)
     local l2 = Label(sHelp, "If no friendly mouseover:", "GameFontHighlightSmall"); l2:SetPoint("TOPLEFT", 4, -56)
     ed.helpFb = Dropdown(sHelp, 190, ns.HELP_FALLBACK)
@@ -684,7 +711,14 @@ local function BuildMacrosPage(pg)
     local sHarm = CreateFrame("Frame", nil, c)
     Size(sHarm, 430, 78)
     local h2 = Header(sHarm, "Harm  (hostile mouseover)"); h2:SetPoint("TOPLEFT", 0, 0)
-    ed.harmSlot = SpellSlot(sHarm, 220, function(name) if Sel() then Sel().harm.spell = name; Touch() end end)
+    ed.harmSlot = SpellSlot(sHarm, 220, function(name)
+        local m = Sel()
+        if m then
+            if not m.help.spell then AutoName(m, m.harm.spell, name) end
+            m.harm.spell = name
+            Touch()
+        end
+    end)
     ed.harmSlot:SetPoint("TOPLEFT", 4, -24)
     local l3 = Label(sHarm, "If no hostile mouseover:", "GameFontHighlightSmall"); l3:SetPoint("TOPLEFT", 4, -56)
     ed.harmFb = Dropdown(sHarm, 190, ns.HARM_FALLBACK)
@@ -755,6 +789,9 @@ local function BuildMacrosPage(pg)
     ed.keyBtn = FlatButton(sKey, "Not bound", 210, 22, function(self, btn)
         if GetTime() - (self.justBound or 0) < 0.3 then return end
         if listening then Stop() return end
+        -- a text box with focus would keep eating the keys
+        if ed.name then ed.name:ClearFocus() end
+        if activeEB then activeEB:ClearFocus() end
         listening = true
         self:SetActive(true)
         self:SetLabel("Press a key...  (Esc cancels)")
