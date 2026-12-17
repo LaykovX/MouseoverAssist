@@ -1,0 +1,12 @@
+## Interface: 30300
+## Title: Mouseover Assist
+## Notes: Mouseover / help / harm / modifier macros with their own keybinds, per activation zone, press-down casting, class profiles with export / import.
+## Author: Laykov
+## Version: 1.0.0
+## OptionalDeps: SnowfallKeyPress
+## SavedVariables: MouseoverAssistDB
+## SavedVariablesPerCharacter: MouseoverAssistCharDB
+
+Core.lua
+Serialize.lua
+UI.lua
