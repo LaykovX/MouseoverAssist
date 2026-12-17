@@ -929,10 +929,14 @@ local function BuildProfilesPage(pg)
                 r = CreateFrame("Button", nil, child)
                 Size(r, 326, 32)
                 r:SetBackdrop(BACKDROP)
+                r.icon = r:CreateTexture(nil, "ARTWORK")
+                Size(r.icon, 26, 26)
+                r.icon:SetPoint("LEFT", 4, 0)
+                r.icon:SetTexture("Interface\\Glues\\CharacterCreate\\UI-CharacterCreate-Classes")
                 r.name = r:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-                r.name:SetPoint("TOPLEFT", 6, -4)
+                r.name:SetPoint("TOPLEFT", 36, -4)
                 r.info = r:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-                r.info:SetPoint("BOTTOMLEFT", 6, 3)
+                r.info:SetPoint("BOTTOMLEFT", 36, 3)
                 r:SetScript("OnClick", function(s)
                     ns.profSel = { class = s.e.class, name = s.e.name }
                     ns.profName:SetText(s.e.name)
@@ -943,7 +947,9 @@ local function BuildProfilesPage(pg)
             r.e = e
             r:ClearAllPoints()
             r:SetPoint("TOPLEFT", child, "TOPLEFT", 0, -(i - 1) * 34)
-            r.name:SetText(ClassColored(e.class, ClassName(e.class)) .. "  -  " .. e.name)
+            local tc = CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[e.class]
+            if tc then r.icon:SetTexCoord(tc[1], tc[2], tc[3], tc[4]) else r.icon:SetTexCoord(0, 1, 0, 1) end
+            r.name:SetText(e.name)
             r.info:SetText((#e.p.macros) .. " macros   " .. (e.p.time or ""))
             local sel = ns.profSel and ns.profSel.class == e.class and ns.profSel.name == e.name
             if sel then selValid = true; r:SetBackdropColor(0.26, 0.2, 0.08, 1); r:SetBackdropBorderColor(1, 0.82, 0, 1)
