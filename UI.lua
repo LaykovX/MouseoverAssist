@@ -1026,6 +1026,15 @@ local function BuildProfilesPage(pg)
             ns.Print("Profile loaded.")
         end)
     end)
+    Btn("Rename selected (new name above)", function()
+        local sel = ns.profSel
+        if not sel then ns.Print("Select a profile first.") return end
+        local ok, res = ns:RenameProfile(sel.class, sel.name, ns.profName:GetText())
+        if not ok then ns.Print(res) return end
+        ns.profSel = { class = sel.class, name = res }
+        ns.profName:SetText(res)
+        ns:RefreshProfiles()
+    end)
     Btn("Delete selected", function()
         local s = ns.profSel
         if not s then ns.Print("Select a profile first.") return end

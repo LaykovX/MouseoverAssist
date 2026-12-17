@@ -237,6 +237,18 @@ function ns:LoadProfile(class, name)
     return true
 end
 
+function ns:RenameProfile(class, old, new)
+    new = (new or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    local cp = self.acc.classProfiles[class]
+    if not (cp and cp[old]) then return false, "Select a profile first." end
+    if new == "" then return false, "Write the new name in the Profile name box." end
+    if new == old then return false, "That is already its name." end
+    if cp[new] then return false, "A profile with that name already exists for this class." end
+    cp[new] = cp[old]
+    cp[old] = nil
+    return true, new
+end
+
 function ns:DeleteProfile(class, name)
     local cp = self.acc.classProfiles[class]
     if cp then
