@@ -13,3 +13,6 @@ Generated macro example:
 `/cast [mod:alt,@player]Renew; [@mouseover,help,nodead]Renew; [@target,help,nodead]Renew; [@mouseover,harm,nodead][@target,harm,nodead]Holy Fire`
 
 Not tested in game: check errors with `/console scriptErrors 1`.
+
+## Install
+Copy the **`MouseoverAssist`** folder (the one inside the downloaded zip, next to this README) to `World of Warcraft\Interface\AddOns\`, or download `MouseoverAssist.zip` from [Releases](../../releases/latest) and extract it into `AddOns`.

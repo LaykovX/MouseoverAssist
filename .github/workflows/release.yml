@@ -13,10 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build zip (root folder = addon name)
-        run: |
-          mkdir MouseoverAssist
-          cp Core.lua Serialize.lua UI.lua MouseoverAssist.toc README.md MouseoverAssist/
-          zip -r MouseoverAssist.zip MouseoverAssist
+        run: zip -r MouseoverAssist.zip MouseoverAssist
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
